@@ -1,0 +1,7 @@
+-r ../requirements.txt
+uvicorn[standard]>=0.32
+pytest>=8.3
+pytest-asyncio>=0.24
+respx>=0.21
+ruff>=0.7
+psycopg[binary]>=3.2

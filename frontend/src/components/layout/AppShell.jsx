@@ -17,6 +17,8 @@ import { useGlobalShortcuts } from "./useGlobalShortcuts";
 import { useSpotlight } from "../../lib/useSpotlight";
 import { useReveal } from "../../lib/useReveal";
 import BackToTop from "./BackToTop";
+import ErrorBoundary from "../ui/ErrorBoundary";
+import { confirm } from "../../lib/confirm";
 import SideDial from "./SideDial";
 
 const mainNav = [
@@ -133,6 +135,7 @@ export default function AppShell() {
   }, []);
 
   async function handleSignOut() {
+    if (!(await confirm({ tone: "info", title: "Sign out of RepoFinder?", text: "Your saved repositories stay in your account.", confirmLabel: "Sign out" }))) return;
     try {
       await signOut();
       navigate("/");
@@ -144,14 +147,16 @@ export default function AppShell() {
 
   const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
 
-  // The right gutter on large screens belongs to the side dial, so it never covers content.
+  // Large screens reserve room for the navigation, so it never covers content: a right
+  // gutter beside the dial on the home page, and space under the top bar elsewhere.
+  const home = location.pathname === "/";
   return (
-    <div className="flex min-h-dvh flex-col lg:pr-58">
+    <div className={clsx("flex min-h-dvh flex-col", home ? "lg:pr-58" : "lg:pt-22")}>
       <ThemeSync />
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-accent focus:px-3 focus:py-2 focus:text-on-accent">
         Skip to content
       </a>
-      <header className="theme-fade sticky top-0 z-40 lg:hidden border-b border-border bg-header/95 backdrop-blur supports-[backdrop-filter]:bg-header/85">
+      <header className="theme-fade sticky top-0 z-40 rounded-b-3xl border-b border-border lg:hidden bg-header/95 backdrop-blur supports-[backdrop-filter]:bg-header/85">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-5">
           <Link to="/" className="group flex items-center gap-2 text-base font-semibold">
             <img src="/favicon.svg" alt="" className="logo-3d size-8" />
@@ -162,17 +167,20 @@ export default function AppShell() {
             <button
               type="button"
               onClick={() => setPaletteOpen(true)}
-              className="hidden h-8 w-56 items-center gap-2 rounded-md border border-border bg-bg/60 px-2.5 text-sm text-muted transition-colors hover:border-muted/60 hover:text-text md:flex"
+              className="hidden h-8 w-56 items-center gap-2 rounded-full border border-border bg-bg/60 px-2.5 text-sm text-muted transition-colors hover:border-muted/60 hover:text-text md:flex"
             >
               <Search aria-hidden className="size-3.5" />
               Search or jump to…
               <kbd className="ml-auto rounded border border-border px-1 font-mono text-[11px]">{isMac ? "⌘" : "Ctrl"} K</kbd>
             </button>
             <button type="button" onClick={() => setPaletteOpen(true)} aria-label="Open command palette"
-              className="flex size-8 items-center justify-center rounded-md border border-border bg-surface-2 text-muted md:hidden">
+              className={clsx("size-8 items-center justify-center rounded-full border border-border bg-surface-2 text-muted md:hidden", user ? "flex" : "hidden")}>
               <Search aria-hidden className="size-4" />
             </button>
             <ThemeToggle />
+            {!loading && !user && (
+              <Button as={Link} to="/login" className="md:hidden">Sign in</Button>
+            )}
             <div className="hidden items-center gap-2 md:flex">
               {!loading &&
                 (user ? (
@@ -237,7 +245,7 @@ export default function AppShell() {
         >
           {/* Keyed on the path so every page change plays a short enter animation. */}
           <div key={location.pathname} className="animate-page-in">
-            <Outlet />
+            <ErrorBoundary><Outlet /></ErrorBoundary>
           </div>
         </Suspense>
       </main>

@@ -22,7 +22,7 @@ export function SearchMarquee({ onTry }) {
       </button>
     ));
   return (
-    <section data-no-reveal aria-label="Things people search for" className="marquee border-b border-border py-6">
+    <section data-no-reveal aria-label="Things people search for" className="marquee py-6">
       <div className="marquee-track">
         {row(false)}
         {row(true)}
@@ -68,7 +68,7 @@ export function InsightShowcase() {
   const R = 34;
   const C = 2 * Math.PI * R;
   return (
-    <section data-no-reveal className="border-y border-border bg-surface/60">
+    <section data-no-reveal className="rounded-[3rem] border border-border bg-surface/60 lg:-mr-58 lg:pr-58">
       <div className="mx-auto grid max-w-6xl items-center gap-14 px-5 py-24 lg:grid-cols-2">
         <div data-reveal="left" className="space-y-5">
           <p className="font-mono text-xs uppercase tracking-widest text-accent">Understand before you clone</p>

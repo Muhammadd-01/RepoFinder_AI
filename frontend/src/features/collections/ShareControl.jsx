@@ -3,6 +3,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Check, Copy, Globe, Lock } from "lucide-react";
 import clsx from "clsx";
 import { toast } from "sonner";
+import { toastError } from "../../lib/errors";
+import { confirm } from "../../lib/confirm";
 import { api } from "../../lib/apiClient";
 
 /** Public/private switch with a copyable read-only link. */
@@ -16,7 +18,7 @@ export default function ShareControl({ collection }) {
       qc.invalidateQueries({ queryKey: ["collection", collection.id] });
       toast.success(res.is_public ? "Anyone with the link can now view this collection" : "Collection is private again");
     },
-    onError: (e) => toast.error(e.message),
+    onError: toastError,
   });
   const isPublic = share.data?.is_public ?? collection.is_public;
   const slug = share.data?.share_slug ?? collection.share_slug;
@@ -50,7 +52,10 @@ export default function ShareControl({ collection }) {
           aria-checked={isPublic}
           aria-label="Share this collection with a link"
           disabled={share.isPending}
-          onClick={() => share.mutate(!isPublic)}
+          onClick={async () => {
+            // Making something public deserves a second look; making it private doesn't.
+            if (isPublic || (await confirm({ tone: "info", title: "Share this collection?", text: "Anyone with the link will be able to see its name, description and repositories.", confirmLabel: "Share" }))) share.mutate(!isPublic);
+          }}
           className={clsx("relative h-6 w-11 shrink-0 rounded-full transition-colors duration-300 disabled:opacity-60", isPublic ? "bg-accent" : "bg-border")}
         >
           <span className={clsx("absolute top-0.5 left-0.5 size-5 rounded-full bg-white shadow transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]", isPublic && "translate-x-5")} />

@@ -12,16 +12,20 @@ import Button from "../../components/ui/Button";
 import Skeleton from "../../components/ui/Skeleton";
 import EmptyState from "../../components/ui/EmptyState";
 import { formatCompact, formatDate, timeAgo } from "../../lib/format";
+import { toastError } from "../../lib/errors";
+import { confirm } from "../../lib/confirm";
 import { writeSearch } from "../search/searchParams";
 
 function FollowRow({ f, i }) {
   const qc = useQueryClient();
   const refresh = () => qc.invalidateQueries({ queryKey: ["follows"] });
   const seen = useMutation({
+    onError: toastError,
     mutationFn: () => api(`/follows/${f.id}/seen`, { method: "POST", auth: true, body: { release: f.latest_release?.tag ?? null } }),
     onSuccess: refresh,
   });
   const unfollow = useMutation({
+    onError: toastError,
     mutationFn: () => api(`/follows/${f.id}`, { method: "DELETE", auth: true }),
     onSuccess: () => {
       refresh();
@@ -57,7 +61,7 @@ function FollowRow({ f, i }) {
         {f.has_new_release && (
           <Button size="sm" onClick={() => seen.mutate()} loading={seen.isPending}><Check aria-hidden className="size-3.5" /> Mark seen</Button>
         )}
-        <Button variant="ghost" size="sm" onClick={() => unfollow.mutate()} loading={unfollow.isPending} aria-label={`Unfollow ${f.repository_full_name}`}>
+        <Button variant="ghost" size="sm" onClick={async () => { if (await confirm({ title: `Unfollow ${f.repository_full_name}?`, text: "You'll stop seeing its new releases.", confirmLabel: "Unfollow" })) unfollow.mutate(); }} loading={unfollow.isPending} aria-label={`Unfollow ${f.repository_full_name}`}>
           <BellOff aria-hidden className="size-3.5" />
         </Button>
       </div>
@@ -73,10 +77,12 @@ function SavedSearchRow({ s, i }) {
     staleTime: 10 * 60_000,
   });
   const seen = useMutation({
+    onError: toastError,
     mutationFn: () => api(`/saved-searches/${s.id}/seen`, { method: "POST", auth: true }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["saved-searches"] }),
   });
   const remove = useMutation({
+    onError: toastError,
     mutationFn: () => api(`/saved-searches/${s.id}`, { method: "DELETE", auth: true }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["saved-searches"] });
@@ -103,7 +109,7 @@ function SavedSearchRow({ s, i }) {
           </span>
         )}
         {count > 0 && <Button size="sm" variant="secondary" onClick={() => seen.mutate()} loading={seen.isPending}><Check aria-hidden className="size-3.5" />Mark checked</Button>}
-        <Button variant="ghost" size="sm" onClick={() => remove.mutate()} loading={remove.isPending} aria-label={`Delete saved search ${s.name}`}>
+        <Button variant="ghost" size="sm" onClick={async () => { if (await confirm({ title: `Delete “${s.name}”?`, text: "You'll stop seeing new matches for this search.", confirmLabel: "Delete" })) remove.mutate(); }} loading={remove.isPending} aria-label={`Delete saved search ${s.name}`}>
           <Trash2 aria-hidden className="size-3.5" />
         </Button>
       </div>

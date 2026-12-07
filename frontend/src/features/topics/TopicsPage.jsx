@@ -51,7 +51,7 @@ export default function TopicsPage() {
 
   return (
     <div>
-      <section data-no-reveal className="relative overflow-hidden border-b border-border bg-surface">
+      <section data-no-reveal className="relative mx-auto mt-4 w-[calc(100%-2rem)] max-w-6xl overflow-hidden rounded-[2rem] border border-border bg-surface">
         <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full bg-accent/10 blur-3xl" />
         <div className="relative mx-auto max-w-5xl px-5 py-12">
           <p className="flex items-center gap-2 text-sm font-medium text-accent"><Hash aria-hidden className="size-4" /> Topics</p>

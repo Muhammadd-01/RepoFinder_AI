@@ -54,6 +54,7 @@ def main() -> int:
                 p, f = run_file(conn, path)
             except psycopg.Error as exc:
                 print(f"# {path.name} errored: {exc}")
+                conn.execute("rollback")
                 p, f = 0, 1
             total_pass += p
             total_fail += f

@@ -51,10 +51,10 @@ export default function LandingPage() {
 
   return (
     <div>
-      <section ref={hero} data-no-reveal className="scene relative overflow-hidden border-b border-border">
+      <section ref={hero} data-no-reveal className="scene relative overflow-hidden rounded-b-[3rem] border-b border-border lg:-mr-58 lg:pr-58">
         <div aria-hidden className="aurora"><span /><span /><span /></div>
         <div aria-hidden className="dot-grid" />
-        <div aria-hidden className="scene-tilt pointer-events-none absolute inset-0 hidden lg:block">
+        <div aria-hidden className="scene-tilt pointer-events-none absolute inset-y-0 left-0 right-58 hidden lg:block">
           {CHIPS.map(({ icon: Icon, text, style, depth, fd }) => (
             <span key={text} className="chip-3d depth animate-fade" style={{ ...style, "--depth": depth }}>
               <span className="chip-inner" style={{ "--fd": fd }}><Icon className="size-3.5 text-accent" />{text}</span>

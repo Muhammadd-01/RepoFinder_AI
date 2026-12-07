@@ -22,6 +22,7 @@
   --color-success: #3fb950;
   --color-warning: #d29922;
   --color-danger: #f85149;
+  --color-danger-solid: #da3633;
   --color-done: #a371f7;
   --color-series-1: #2f81f7;
   --color-series-2: #db6d28;
@@ -29,11 +30,12 @@
   --color-nav-active: #f78166;
 
   /* Curvier everywhere: every rounded-* utility reads these, so one change rounds the whole site. */
-  --radius-xs: 0.3rem;
-  --radius-sm: 0.45rem;
-  --radius-md: 0.7rem;
-  --radius-lg: 0.95rem;
-  --radius-xl: 1.25rem;
+  --radius: 0.5rem;
+  --radius-xs: 0.4rem;
+  --radius-sm: 0.6rem;
+  --radius-md: 0.9rem;
+  --radius-lg: 1.3rem;
+  --radius-xl: 1.5rem;
   --radius-2xl: 1.6rem;
   --radius-3xl: 2rem;
 
@@ -162,6 +164,7 @@ header.theme-fade { box-shadow: 0 10px 30px -24px rgb(0 0 0 / 0.6); }
   --color-success: #1a7f37;
   --color-warning: #9a6700;
   --color-danger: #d1242f;
+  --color-danger-solid: #cf222e;
   --color-done: #8250df;
   --color-series-1: #0969da;
   --color-series-2: #bc4c00;
@@ -444,18 +447,46 @@ input:not([type="checkbox"]):not([type="radio"]):focus-visible, select:focus-vis
 }
 
 /* ---------------------------------------------------------------------------
-   Side dial (speedometer navigation). The dial leans towards the
+   Navigation: a speedometer on the home page that unrolls into a curved top bar
+   everywhere else (.nav-bar). The dial leans towards the
    cursor; the needle springs to the active page like a bike speedometer.
    --------------------------------------------------------------------------- */
-.dial-panel {
-  background: radial-gradient(24rem 22rem at 50% 50%, color-mix(in srgb, var(--color-glow) 12%, transparent), transparent 70%), var(--color-header);
+.nav-morph {
+  --morph: 850ms cubic-bezier(0.65, 0, 0.2, 1);
+  position: fixed; z-index: 40;
+  top: calc(50% - 150px); right: 14px; width: 204px; height: 204px;
+  transition: top var(--morph), right var(--morph), width var(--morph), height var(--morph);
+}
+.nav-morph.nav-bar {
+  --bar-w: min(1000px, 100vw - 40px);
+  top: 12px; right: calc(50% - var(--bar-w) / 2); width: var(--bar-w); height: 58px;
 }
 .dial-3d {
-  position: relative;
+  position: absolute; inset: 0;
   transform: perspective(700px) rotateX(var(--dial-rx, 6deg)) rotateY(var(--dial-ry, -14deg));
   transform-style: preserve-3d;
   transition: transform 300ms ease-out;
 }
+.nav-bar .dial-3d { transform: perspective(700px) rotateX(0deg) rotateY(0deg); transition: transform var(--morph); }
+.dial-only { transition: opacity 250ms 500ms; }
+.nav-bar .dial-only { opacity: 0; transition: opacity 150ms; }
+.bar-glow {
+  position: absolute; bottom: 5px; height: 3px; border-radius: 9999px; pointer-events: none;
+  background: linear-gradient(90deg, var(--color-primary-hover), var(--color-accent), var(--color-nav-active));
+  box-shadow: 0 0 10px var(--color-glow);
+  opacity: 0; visibility: hidden;
+}
+.nav-bar .bar-glow {
+  visibility: visible; transform: translateZ(1px);
+  transition: left 500ms var(--ease-spring), width 500ms var(--ease-spring), opacity 300ms, visibility 0s 800ms;
+}
+/* Swapped, not morphed: the two layouts differ, so each fades in once the shape has settled. */
+.nav-controls {
+  position: absolute; top: calc(100% + 20px); left: 50%; translate: -50% 0; width: 204px;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 10px;
+  animation: fade 300ms 450ms both;
+}
+.nav-bar .nav-controls { top: 50%; left: auto; right: 12px; translate: 0 -50%; width: auto; flex-wrap: nowrap; }
 .dial-rim, .dial-face, .dial-scale { position: absolute; border-radius: 9999px; pointer-events: none; }
 /* Brushed-metal bezel: the light and dark wedges of the conic gradient read as a turned edge. */
 .dial-rim {
@@ -476,21 +507,23 @@ input:not([type="checkbox"]):not([type="radio"]):focus-visible, select:focus-vis
 }
 :root.light .dial-face { box-shadow: inset 0 5px 12px rgb(31 35 40 / 0.18), inset 0 0 0 1px var(--color-border); }
 .dial-scale { inset: 0; width: 100%; height: 100%; transform: translateZ(6px); overflow: visible; }
+.dial-needle.dial-only { transition: transform 750ms cubic-bezier(0.34, 1.45, 0.64, 1), opacity 250ms; }
 .dial-needle {
   position: absolute; height: 6px; margin-top: -3px; pointer-events: none;
   transform-origin: 0 50%;
   clip-path: polygon(0 0, 100% 42%, 100% 58%, 0 100%);
   background: linear-gradient(90deg, transparent 20%, var(--color-nav-active) 45%);
-  transition: transform 750ms cubic-bezier(0.34, 1.45, 0.64, 1);
 }
 .dial-key {
-  position: absolute; display: flex; width: 36px; height: 36px; align-items: center; justify-content: center;
+  position: absolute; display: flex; height: 36px; align-items: center; justify-content: center;
   border-radius: 9999px; border: 1px solid var(--color-border); color: var(--color-text);
   background: linear-gradient(160deg, var(--color-surface-2), var(--color-bg));
   box-shadow: 0 4px 8px rgb(0 0 0 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.12);
   transform: translateZ(20px);
-  transition: transform 250ms var(--ease-spring), color 200ms, border-color 200ms, box-shadow 200ms;
+  transition: left var(--morph), top var(--morph), width var(--morph), transform 250ms var(--ease-spring), color 200ms, border-color 200ms, box-shadow 200ms;
 }
+.dial-key-label { max-width: 0; overflow: hidden; opacity: 0; white-space: nowrap; font-size: 13px; font-weight: 500; transition: max-width var(--morph), margin var(--morph), opacity 200ms; }
+.nav-bar .dial-key-label { max-width: 90px; margin-left: 6px; opacity: 1; transition: max-width var(--morph), margin var(--morph), opacity 300ms 400ms; }
 :root.light .dial-key { box-shadow: 0 3px 7px rgb(31 35 40 / 0.2), inset 0 1px 0 #ffffff; }
 .dial-key:hover, .dial-key:focus-visible { transform: translateZ(34px) scale(1.08); color: var(--color-accent); border-color: var(--color-accent); }
 .dial-key:active { transform: translateZ(12px) scale(0.96); }
@@ -499,18 +532,60 @@ input:not([type="checkbox"]):not([type="radio"]):focus-visible, select:focus-vis
   box-shadow: 0 0 16px color-mix(in srgb, var(--color-glow) 65%, transparent);
 }
 .dial-hub {
-  position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px;
+  position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; transition: left var(--morph);
   display: flex; align-items: center; justify-content: center; border-radius: 9999px; pointer-events: none;
   border: 1px solid var(--color-border);
   background: radial-gradient(circle at 35% 25%, var(--color-surface-2), var(--color-bg));
   box-shadow: 0 6px 14px rgb(0 0 0 / 0.4), inset 0 1px 0 rgb(255 255 255 / 0.15);
   transform: translateZ(24px);
 }
+/* Flat in the bar, so the text stays crisp. */
+.nav-bar .dial-face { inset: 2px; }
+.nav-bar .dial-rim, :root.light .nav-bar .dial-rim { box-shadow: 0 10px 24px -14px rgb(0 0 0 / 0.45), 0 0 18px color-mix(in srgb, var(--color-glow) 18%, transparent); }
+.nav-bar .dial-key, .nav-bar .dial-hub { transform: translateZ(1px); } /* never level with the face, or it can hide them mid-flight */
+.nav-bar .dial-hub { left: 32px; }
+.nav-bar .dial-key:not(.dial-key-active) { background: transparent; border-color: transparent; box-shadow: none; }
+.nav-bar .dial-key:not(.dial-key-active):hover, .nav-bar .dial-key:not(.dial-key-active):focus-visible { background: var(--color-surface-2); }
 .dial-readout {
   position: absolute; left: 50%; bottom: 17px; translate: -50% 0; pointer-events: none;
   font-size: 11px; line-height: 1; font-weight: 600; white-space: nowrap; color: var(--color-text);
   transform: translateZ(12px);
 }
+
+/* ---------------------------------------------------------------------------
+   Notifications (sonner) and the confirmation dialog, in the site's own style.
+   --------------------------------------------------------------------------- */
+.app-toaster [data-sonner-toast][data-styled="true"] {
+  --tone: var(--color-accent);
+  align-items: center; gap: 0.75rem; padding: 0.85rem 1.1rem 0.95rem 0.9rem;
+  border-radius: 1.4rem; border: 1px solid color-mix(in srgb, var(--tone) 45%, var(--color-border));
+  color: var(--color-text); font-family: inherit; font-size: 0.875rem; overflow-wrap: anywhere;
+  background: linear-gradient(120deg, color-mix(in srgb, var(--tone) 16%, var(--color-surface)), var(--color-surface) 60%);
+  box-shadow: 0 18px 40px -16px rgb(0 0 0 / 0.55), 0 0 24px -6px color-mix(in srgb, var(--tone) 45%, transparent), inset 0 1px 0 rgb(255 255 255 / 0.08);
+}
+.app-toaster [data-sonner-toast][data-type="success"] { --tone: var(--color-success); }
+.app-toaster [data-sonner-toast][data-type="error"] { --tone: var(--color-danger); }
+.app-toaster [data-sonner-toast][data-type="warning"] { --tone: var(--color-warning); }
+.app-toaster [data-sonner-toast][data-styled="true"] [data-icon] {
+  width: 2.25rem; height: 2.25rem; margin: 0; flex-shrink: 0; justify-content: center; border-radius: 9999px;
+  color: var(--tone); background: color-mix(in srgb, var(--tone) 18%, transparent);
+  animation: pop 450ms var(--ease-spring) both;
+}
+.app-toaster [data-sonner-toast][data-styled="true"] [data-title] { font-weight: 500; line-height: 1.4; }
+.app-toaster [data-sonner-toast][data-styled="true"] [data-close-button] {
+  background: var(--color-surface-2); color: var(--color-muted); border-color: var(--color-border);
+}
+.app-toaster [data-sonner-toast][data-styled="true"] [data-close-button]:hover { background: var(--color-bg); color: var(--color-text); border-color: var(--tone); }
+
+.confirm-dialog {
+  margin: auto; width: min(26rem, calc(100vw - 2rem)); max-width: none; padding: 0; overflow: hidden;
+  border-radius: 2rem; border: 1px solid var(--color-border); color: var(--color-text);
+  background: radial-gradient(20rem 10rem at 50% 0%, color-mix(in srgb, var(--color-glow) 14%, transparent), transparent), var(--color-surface);
+  box-shadow: 0 40px 80px -20px rgb(0 0 0 / 0.6), 0 0 50px -12px color-mix(in srgb, var(--color-glow) 40%, transparent);
+}
+.confirm-dialog[open] { animation: dialog-in 420ms var(--ease-spring); }
+.confirm-dialog::backdrop { background: rgb(1 4 9 / 0.6); backdrop-filter: blur(5px); animation: fade 200ms both; }
+@keyframes dialog-in { from { opacity: 0; transform: perspective(900px) rotateX(-22deg) translateY(30px) scale(0.92); } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -521,5 +596,5 @@ input:not([type="checkbox"]):not([type="radio"]):focus-visible, select:focus-vis
   .card-hover, .card-hover:hover, .tilt, .tilt:hover, .scene-tilt, .depth { transform: none !important; }
   [data-reveal] { opacity: 1; translate: none; rotate: none; scale: none; filter: none; }
   .aurora span, .text-shimmer, .floaty, .marquee-track { animation: none !important; }
-  .dial-3d, .dial-needle, .dial-key { transition: none !important; }
+  .dial-3d, .dial-needle, .dial-key, .nav-morph { transition: none !important; }
 }

@@ -1,10 +1,11 @@
 import { lazy, Suspense } from "react";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
-import { Loader2 } from "lucide-react";
+import { CircleCheck, CircleX, Info, Loader2, TriangleAlert } from "lucide-react";
 import { Toaster } from "sonner";
 import { queryClient } from "../lib/queryClient";
 import AppShell from "../components/layout/AppShell";
+import ConfirmHost from "../components/ui/ConfirmHost";
 import AuthProvider from "../features/auth/AuthProvider";
 import ProtectedRoute from "../features/auth/ProtectedRoute";
 import LandingPage from "../features/landing/LandingPage";
@@ -84,7 +85,19 @@ export default function App() {
             </Routes>
           </Suspense>
         </BrowserRouter>
-        <Toaster theme="system" position="bottom-right" offset={{ bottom: "5.5rem", right: "1.5rem" }} richColors closeButton />
+        <Toaster
+          className="app-toaster"
+          position="bottom-right"
+          offset={{ bottom: "5.5rem", right: "1.5rem" }}
+          closeButton
+          icons={{
+            success: <CircleCheck aria-hidden className="size-5" />,
+            error: <CircleX aria-hidden className="size-5" />,
+            warning: <TriangleAlert aria-hidden className="size-5" />,
+            info: <Info aria-hidden className="size-5" />,
+          }}
+        />
+        <ConfirmHost />
       </AuthProvider>
     </QueryClientProvider>
   );

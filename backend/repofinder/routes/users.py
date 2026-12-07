@@ -6,11 +6,12 @@ from fastapi import APIRouter, Depends
 from postgrest import APIError
 
 from repofinder.core.errors import InvalidRequestError, NotFoundError
+from repofinder.core.rate_limit import limit_writes
 from repofinder.core.security import AuthUser, get_current_user
 from repofinder.integrations.supabase_client import map_db_error, user_db
 from repofinder.schemas.users import Me, Profile, ProfileUpdate, SettingsUpdate, UserSettings
 
-router = APIRouter(prefix="/users/me", tags=["users"])
+router = APIRouter(prefix="/users/me", tags=["users"], dependencies=[Depends(limit_writes)])
 
 CurrentUser = Annotated[AuthUser, Depends(get_current_user)]
 

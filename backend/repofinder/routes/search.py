@@ -56,10 +56,7 @@ async def search(
             owner=owner,
         )
     except ValidationError as exc:
-        fields = sorted({str(e["loc"][0]) for e in exc.errors() if e.get("loc")})
-        raise InvalidRequestError(
-            "Some filters are not valid.", details={"fields": fields}
-        ) from exc
+        raise InvalidRequestError("Some filters are not valid.") from exc
 
     await enforce_rate_limit(request, "search", get_settings().rate_limit_search_per_minute)
 

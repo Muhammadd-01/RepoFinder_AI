@@ -14,7 +14,7 @@ export default function Alert({ tone = "info", children, className }) {
   return (
     <div
       role={tone === "error" ? "alert" : "status"}
-      className={clsx("flex gap-2.5 rounded-md border px-4 py-3 text-sm text-text", cls, className)}
+      className={clsx("flex animate-pop gap-2.5 rounded-2xl border px-4 py-3 text-sm text-text", cls, className)}
     >
       <Icon aria-hidden className={clsx("mt-0.5 size-4 shrink-0", iconCls)} />
       <div>{children}</div>

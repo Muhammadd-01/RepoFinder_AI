@@ -12,9 +12,9 @@ export default function AuthLayout({ title, subtitle, children, footer }) {
           <h1 className="text-2xl font-light tracking-tight">{title}</h1>
           {subtitle && <p className="text-sm text-muted">{subtitle}</p>}
         </div>
-        <div className="rounded-md border border-border-muted bg-surface p-4 sm:p-5">{children}</div>
+        <div className="rounded-3xl border border-border-muted bg-surface p-4 sm:p-5">{children}</div>
         {footer && (
-          <p className="mt-4 rounded-md border border-border p-4 text-center text-sm">{footer}</p>
+          <p className="mt-4 rounded-full border border-border p-4 text-center text-sm">{footer}</p>
         )}
         <p className="mt-6 text-center text-xs text-muted">
           Searching never needs an account.{" "}

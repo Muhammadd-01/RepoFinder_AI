@@ -11,6 +11,8 @@ TEST_ENV = {
     "GITHUB_TOKEN": "ghp_test",
     "LLM_BASE_URL": "",
     "LLM_MODEL": "",
+    "VITE_EMAIL_CODES": "",
+    "API_DOCS": "",
 }
 
 

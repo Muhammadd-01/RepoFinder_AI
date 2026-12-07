@@ -18,7 +18,7 @@ insert into auth.users (id, email, raw_user_meta_data) values
 
 insert into public.bookmarks (id, user_id, repository_id, repository_full_name, repository_url, repository_name, owner_login, stars)
 values ('bbbbbbbb-1111-4000-8000-000000000001', 'bbbbbbbb-0000-4000-8000-000000000002',
-        10270250, 'facebook/react', 'https://github.com/facebook/react', 'react', 'facebook', 230000);
+        999999999999, 'facebook/react', 'https://github.com/facebook/react', 'react', 'facebook', 230000);
 
 insert into public.collections (id, user_id, name)
 values ('bbbbbbbb-2222-4000-8000-000000000001', 'bbbbbbbb-0000-4000-8000-000000000002', 'B private list');
@@ -27,7 +27,7 @@ insert into public.search_history (user_id, query, result_count)
 values ('bbbbbbbb-0000-4000-8000-000000000002', 'b secret search', 3);
 
 insert into public.repository_cache (github_repository_id, full_name, repository_data, expires_at)
-values (10270250, 'facebook/react', '{"id":10270250}', now() + interval '1 hour');
+values (999999999999, 'facebook/react', '{"id":999999999999}', now() + interval '1 hour');
 
 -- ---------------------------------------------------------------------------
 -- Sign-up trigger

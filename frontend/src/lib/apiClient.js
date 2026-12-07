@@ -1,5 +1,12 @@
 import { supabase } from "./supabaseClient";
 
+// Error codes our API sends with a message written for people. Anything else
+// (a proxy page, a platform error) gets a plain message instead.
+const READABLE = new Set([
+  "not_found", "unauthorized", "forbidden", "conflict", "invalid_request",
+  "rate_limited", "upstream_error", "not_configured", "internal_error",
+]);
+
 export class ApiError extends Error {
   constructor(status, code, message, details = null, retryAfter = null) {
     super(message);
@@ -55,7 +62,7 @@ export async function api(path, { method = "GET", body, auth = false, signal, pa
     throw new ApiError(
       res.status,
       e.code ?? "http_error",
-      e.message ?? `Request failed (${res.status}).`,
+      READABLE.has(e.code) && e.message ? e.message : "Something went wrong on our side. Please try again shortly.",
       e.details ?? null,
       retryAfter
     );

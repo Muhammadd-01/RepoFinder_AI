@@ -77,6 +77,10 @@ async def service_db() -> AsyncIterator[AsyncPostgrestClient]:
         yield client
 
 
+class RowLimitError(InvalidRequestError):
+    """The user has the most rows this table allows."""
+
+
 # Postgres / PostgREST error codes -> API errors
 _CODE_MAP: dict[str, type[AppError]] = {
     "42501": ForbiddenError,  # insufficient privilege / RLS violation
@@ -84,6 +88,7 @@ _CODE_MAP: dict[str, type[AppError]] = {
     "23503": InvalidRequestError,  # foreign key violation
     "23514": InvalidRequestError,  # check violation
     "22P02": InvalidRequestError,  # invalid text representation
+    "P0001": RowLimitError,  # raised by the row-cap triggers
     "PGRST116": NotFoundError,  # .single() matched no rows
 }
 
@@ -92,6 +97,7 @@ _MESSAGES: dict[type[AppError], str] = {
     ConflictError: "That already exists.",
     InvalidRequestError: "Some of the values are not valid.",
     NotFoundError: "Not found.",
+    RowLimitError: "You've reached the limit for this list. Remove something first.",
 }
 
 

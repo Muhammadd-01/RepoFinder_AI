@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 import { api } from "../../lib/apiClient";
+import { toastError } from "../../lib/errors";
 import { useAuth } from "../auth/authContext";
 
 export function useBookmarks(search = "") {
@@ -49,7 +50,7 @@ export function useToggleBookmark() {
       qc.invalidateQueries({ queryKey: ["bookmarks"] });
       qc.invalidateQueries({ queryKey: ["dashboard"] });
     },
-    onError: (err) => toast.error(err.message),
+    onError: toastError,
   });
 
   return {

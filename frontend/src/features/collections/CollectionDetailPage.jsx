@@ -10,6 +10,7 @@ import ErrorState from "../../components/ui/ErrorState";
 import Skeleton from "../../components/ui/Skeleton";
 import { useCollection, useCollectionMutations } from "./useCollections";
 import ShareControl from "./ShareControl";
+import { confirm } from "../../lib/confirm";
 import { formatCompact, timeAgo } from "../../lib/format";
 
 export default function CollectionDetailPage() {
@@ -18,7 +19,6 @@ export default function CollectionDetailPage() {
   const { data, isLoading, isError, error, refetch } = useCollection(id);
   const m = useCollectionMutations();
   const [editing, setEditing] = useState(false);
-  const [confirmDelete, setConfirmDelete] = useState(false);
   const [form, setForm] = useState({ name: "", description: "" });
 
   if (isLoading) return <div className="mx-auto max-w-4xl space-y-3 px-5 py-8"><Skeleton className="h-8 w-1/3" /><Skeleton className="h-24 rounded-md" /></div>;
@@ -43,18 +43,15 @@ export default function CollectionDetailPage() {
               <Download aria-hidden className="size-4" />Export .md
             </Button>
             <Button variant="secondary" size="sm" onClick={() => { setForm({ name: data.name, description: data.description ?? "" }); setEditing(true); }}><Pencil aria-hidden className="size-4" />Edit</Button>
-            {confirmDelete ? (
-              <>
-                <Button size="sm" className="bg-danger hover:bg-danger/80" loading={m.remove.isPending}
-                  onClick={() => m.remove.mutate(id, { onSuccess: () => navigate("/collections") })}>Delete collection</Button>
-                <Button size="sm" variant="ghost" onClick={() => setConfirmDelete(false)}>Cancel</Button>
-              </>
-            ) : <Button variant="ghost" size="sm" className="text-danger" onClick={() => setConfirmDelete(true)}><Trash2 aria-hidden className="size-4" />Delete</Button>}
+            <Button variant="ghost" size="sm" className="text-danger" loading={m.remove.isPending}
+              onClick={async () => {
+                if (await confirm({ title: `Delete “${data.name}”?`, text: "The collection and its list are deleted. Your bookmarks are not affected.", confirmLabel: "Delete" }))
+                  m.remove.mutate(id, { onSuccess: () => navigate("/collections") });
+              }}><Trash2 aria-hidden className="size-4" />Delete</Button>
           </div>
         </header>
       )}
       {!editing && <ShareControl collection={data} />}
-      {confirmDelete && <p className="text-sm text-warning">This deletes the collection and its list. Your bookmarks are not affected.</p>}
       {data.items.length === 0 ? (
         <EmptyState icon={FolderOpen} title="This collection is empty">Use “Add to collection” on a repository or bookmark.</EmptyState>
       ) : (

@@ -15,7 +15,7 @@ from pydantic import ValidationError
 
 from repofinder.core.config import get_settings
 from repofinder.core.errors import ConflictError, InvalidRequestError, NotFoundError
-from repofinder.core.rate_limit import enforce_rate_limit
+from repofinder.core.rate_limit import enforce_rate_limit, limit_writes
 from repofinder.core.security import AuthUser, get_current_user
 from repofinder.integrations.github_client import github_client
 from repofinder.integrations.supabase_client import service_db
@@ -24,7 +24,7 @@ from repofinder.schemas.library import FollowCreate, FollowSeen, SavedSearchCrea
 from repofinder.schemas.search import SearchFilters
 from repofinder.services.search_service import search_repositories
 
-router = APIRouter(tags=["library"])
+router = APIRouter(tags=["library"], dependencies=[Depends(limit_writes)])
 User = Annotated[AuthUser, Depends(get_current_user)]
 MAX_SAVED = 50
 MAX_FOLLOWS = 100
@@ -225,9 +225,10 @@ async def share_collection(collection_id: UUID, body: ShareUpdate, user: User):
 
 
 @router.get("/public/collections/{slug}")
-async def public_collection(slug: str, response: Response):
+async def public_collection(slug: str, request: Request, response: Response):
     if not (12 <= len(slug) <= 32 and slug.isalnum() and slug.islower()):
         raise NotFoundError("This collection isn't shared or doesn't exist.")
+    await enforce_rate_limit(request, "repo", get_settings().rate_limit_default_per_minute)
     async with service_db() as db:
         cols = (
             await db.table("collections")

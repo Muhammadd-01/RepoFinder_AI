@@ -71,7 +71,7 @@ export default function ExplorePage() {
 
   return (
     <div>
-      <section className="border-b border-border bg-surface">
+      <section className="relative mx-auto mt-4 w-[calc(100%-2rem)] max-w-6xl overflow-hidden rounded-[2rem] border border-border bg-surface">
         <div className="mx-auto max-w-6xl px-5 py-10">
           <div className="flex items-center gap-2 text-sm font-medium text-warning">
             <Flame aria-hidden className="size-4" /> Explore

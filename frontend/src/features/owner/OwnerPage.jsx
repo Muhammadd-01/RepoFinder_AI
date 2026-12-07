@@ -10,9 +10,9 @@ import LanguageDot from "../../components/ui/LanguageDot";
 import SearchInput from "../../components/ui/SearchInput";
 import Skeleton from "../../components/ui/Skeleton";
 import ErrorState from "../../components/ui/ErrorState";
+import { safeUrl } from "../../lib/safeUrl";
 import { formatCompact, formatDate } from "../../lib/format";
 
-const safeUrl = (u) => (!u ? null : /^https?:\/\//i.test(u) ? u : `https://${u}`);
 
 export default function OwnerPage() {
   const { login } = useParams();

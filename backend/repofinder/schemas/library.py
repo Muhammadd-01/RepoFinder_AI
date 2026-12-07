@@ -4,7 +4,8 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-FULL_NAME = r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})/[A-Za-z0-9._-]{1,100}$"
+# The last part needs a character other than a dot, so "owner/.." can never reach a GitHub URL.
+FULL_NAME = r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})/\.*[A-Za-z0-9_-][A-Za-z0-9._-]{0,99}$"
 GITHUB_URL = r"^https://github\.com/"
 
 

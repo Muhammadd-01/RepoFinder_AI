@@ -1,4 +1,5 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import clsx from "clsx";
 
 const COLUMNS = [
   { title: "Product", links: [["Search", "/search"], ["Explore", "/explore"], ["Topics", "/topics"], ["Contribute", "/contribute"], ["Compare", "/compare"], ["Dashboard", "/dashboard"]] },
@@ -8,8 +9,9 @@ const COLUMNS = [
 ];
 
 export default function Footer() {
+  const { pathname } = useLocation();
   return (
-    <footer className="mt-16 border-t border-border bg-surface">
+    <footer className={clsx("mt-16 rounded-t-[2.5rem] border-t border-border bg-surface", pathname === "/" && "lg:-mr-58 lg:pr-58")}>
       <div className="mx-auto grid max-w-6xl gap-8 px-5 py-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
         <div className="space-y-3">
           <Link to="/" className="flex items-center gap-2 font-semibold">

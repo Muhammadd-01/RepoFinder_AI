@@ -7,9 +7,9 @@ import TextField from "../../components/ui/TextField";
 import PageHeader from "../../components/ui/PageHeader";
 import Skeleton from "../../components/ui/Skeleton";
 import ErrorState from "../../components/ui/ErrorState";
-import SystemStatus from "../system/SystemStatus";
 import { useMe } from "../dashboard/useMe";
 import { api } from "../../lib/apiClient";
+import { toastError } from "../../lib/errors";
 import { SORTS } from "../search/searchParams";
 
 const select = "h-10 w-full rounded-md border border-border bg-surface-2 px-3 text-sm";
@@ -21,7 +21,7 @@ function ProfileForm({ me }) {
     mutationFn: () => api("/users/me/profile", { method: "PATCH", auth: true, body: {
       full_name: form.full_name.trim() || null, ...(form.username.trim() ? { username: form.username.trim() } : {}) } }),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["me"] }); toast.success("Profile saved"); },
-    onError: (e) => toast.error(e.message),
+    onError: toastError,
   });
   const badUsername = form.username && !/^[A-Za-z0-9_-]{3,39}$/.test(form.username);
   return (
@@ -39,7 +39,7 @@ function PreferencesForm({ settings }) {
   const save = useMutation({
     mutationFn: (body) => api("/users/me/settings", { method: "PATCH", auth: true, body }),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["me"] }); toast.success("Preferences saved"); },
-    onError: (e) => toast.error(e.message),
+    onError: toastError,
   });
   const change = (key) => (e) => {
     // Apply the theme right away in this browser, then save it to the account.
@@ -77,7 +77,6 @@ export default function SettingsPage() {
           <section className="rounded-md border border-border bg-surface p-5"><h2 className="mb-4 text-sm font-medium text-muted">Preferences</h2><PreferencesForm settings={data.settings} /></section>
         </>
       )}
-      <SystemStatus />
     </div>
   );
 }

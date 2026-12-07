@@ -13,6 +13,7 @@ import Skeleton from "../../components/ui/Skeleton";
 import LanguageDot from "../../components/ui/LanguageDot";
 import { useAuth } from "../auth/authContext";
 import { formatCompact, timeAgo } from "../../lib/format";
+import { friendlyError, toastError } from "../../lib/errors";
 import { useFollows, useHealth } from "./insightHooks";
 
 const opts = { staleTime: 15 * 60_000 };
@@ -74,7 +75,7 @@ export function HealthBadge({ full, onOpen }) {
 export function HealthTab({ full }) {
   const { data, isLoading, isError, error } = useHealth(full);
   if (isLoading) return <Skeleton className="h-72" />;
-  if (isError) return <p className="text-sm text-muted">{error.message}</p>;
+  if (isError) return <p className="text-sm text-muted">{friendlyError(error)}</p>;
   const g = GRADE[data.grade];
   return (
     <div className="grid gap-6 rounded-lg border border-border bg-surface p-6 md:grid-cols-[180px_1fr]">
@@ -121,7 +122,7 @@ export function SimilarTab({ full }) {
   });
   if (isLoading)
     return <div className="grid gap-3 sm:grid-cols-2">{Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-32" />)}</div>;
-  if (isError) return <p className="text-sm text-muted">{error.message}</p>;
+  if (isError) return <p className="text-sm text-muted">{friendlyError(error)}</p>;
   if (!data.items.length)
     return <p className="rounded-lg border border-dashed border-border p-8 text-center text-sm text-muted">No similar repositories found. This one has few topics to compare on.</p>;
   return (
@@ -204,7 +205,7 @@ export function AskTab({ full }) {
         ))}
       </div>
       <p className="text-xs text-muted">Answers are quoted straight from the README, never written by a model, so they can't make things up.</p>
-      {isError && <p className="text-sm text-danger">{error.message}</p>}
+      {isError && <p className="text-sm text-danger">{friendlyError(error)}</p>}
       {data && (
         <div key={question} className="stagger space-y-3">
           {data.message && (
@@ -256,7 +257,7 @@ export function DependenciesTab({ full }) {
         {Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-10" />)}
       </div>
     );
-  if (isError) return <p className="text-sm text-muted">{error.message}</p>;
+  if (isError) return <p className="text-sm text-muted">{friendlyError(error)}</p>;
   if (!data.manifests.length)
     return <p className="rounded-lg border border-dashed border-border p-8 text-center text-sm text-muted">No package.json, requirements.txt or pyproject.toml at the top of this repository, so there's nothing to check yet.</p>;
   const rows = onlyFlagged ? data.dependencies.filter((d) => d.flags.length) : data.dependencies;
@@ -328,7 +329,7 @@ export function FollowButton({ repo }) {
       qc.invalidateQueries({ queryKey: ["follows"] });
       toast.success(existing ? `Unfollowed ${repo.full_name}` : `Following ${repo.full_name}. New releases will show on your dashboard.`);
     },
-    onError: (e) => toast.error(e.message),
+    onError: toastError,
   });
   return (
     <Button

@@ -14,6 +14,8 @@ import CloneMenu from "../repository/CloneMenu";
 import { useBookmarks } from "./useBookmarks";
 import { useDebounced } from "../../lib/useDebounced";
 import { api } from "../../lib/apiClient";
+import { toastError } from "../../lib/errors";
+import { confirm } from "../../lib/confirm";
 import { formatCompact, timeAgo } from "../../lib/format";
 
 function NoteEditor({ bookmark, onDone }) {
@@ -22,7 +24,7 @@ function NoteEditor({ bookmark, onDone }) {
   const save = useMutation({
     mutationFn: () => api(`/bookmarks/${bookmark.id}`, { method: "PATCH", auth: true, body: { personal_note: note.trim() || null } }),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["bookmarks"] }); toast.success("Note saved"); onDone(); },
-    onError: (e) => toast.error(e.message),
+    onError: toastError,
   });
   return (
     <form onSubmit={(e) => { e.preventDefault(); save.mutate(); }} className="space-y-2">
@@ -42,7 +44,7 @@ export default function BookmarksPage() {
   const remove = useMutation({
     mutationFn: (id) => api(`/bookmarks/${id}`, { method: "DELETE", auth: true }),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["bookmarks"] }); qc.invalidateQueries({ queryKey: ["dashboard"] }); toast.success("Bookmark removed"); },
-    onError: (e) => toast.error(e.message),
+    onError: toastError,
   });
 
   return (
@@ -82,7 +84,9 @@ export default function BookmarksPage() {
                 <Button as="a" size="sm" variant="secondary" href={b.repository_url} target="_blank" rel="noopener noreferrer"><ExternalLink aria-hidden className="size-4" />GitHub</Button>
                 <CloneMenu fullName={b.repository_full_name} />
                 <Button size="sm" variant="ghost" className="ml-auto text-danger hover:text-danger" loading={remove.isPending && remove.variables === b.id}
-                  onClick={() => remove.mutate(b.id)}><Trash2 aria-hidden className="size-4" />Remove</Button>
+                  onClick={async () => {
+                    if (await confirm({ title: `Remove ${b.repository_full_name}?`, text: b.personal_note ? "Your personal note is deleted too." : "You can save it again later.", confirmLabel: "Remove" })) remove.mutate(b.id);
+                  }}><Trash2 aria-hidden className="size-4" />Remove</Button>
               </div>
             </li>
           );

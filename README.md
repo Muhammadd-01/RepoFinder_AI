@@ -57,8 +57,22 @@ npm --prefix frontend test
 
 Python runs from `api/index.py` (version from `.python-version`, packages from the root `requirements.txt`).
 
+## Optional: email codes
+
+The site sends no emails by default: sign-up works straight away and there is no "forgot password".
+To turn on emailed codes for sign-up and password reset:
+
+1. In Supabase → Authentication → Emails, set up custom SMTP (new free projects cannot edit templates without it).
+2. Paste `supabase/templates/confirm-signup.html` into "Confirm sign up" and `supabase/templates/reset-password.html`
+   into "Reset password".
+3. Set `VITE_EMAIL_CODES=true` in `.env.local` and in Vercel, then redeploy.
+
 ## Security
 
+- Every table has row level security; browsers have no direct access to server-owned tables, and each user has row limits.
+- Private GitHub repositories are refused by the API even if the server's token could read them.
+- `vercel.json` sends a strict Content-Security-Policy. A new outside script, font or API host must be added there.
+- API docs (`/api/docs`) are off unless `API_DOCS=true`. `/api/health` reports only `ok` or `degraded`; reasons are in the logs.
 - `.env.local` is git-ignored. Never commit keys.
 - Only `VITE_`-prefixed variables reach the browser. The GitHub token and Supabase secret key are server-only.
 

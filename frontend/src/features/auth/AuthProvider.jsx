@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { isSupabaseConfigured, supabase } from "../../lib/supabaseClient";
+import { api } from "../../lib/apiClient";
 import { AuthContext } from "./authContext";
+
+// Off: accounts work straight away and the site sends no emails, so there is no
+// "forgot password". On: sign-up and password reset use an emailed code.
+const EMAIL_CODES = import.meta.env.VITE_EMAIL_CODES === "true";
 
 const NOT_CONFIGURED = new Error("Sign-in isn't available: Supabase is not configured.");
 
@@ -43,6 +48,12 @@ export default function AuthProvider({ children }) {
 
   const signUp = useCallback(async (email, password, fullName) => {
     if (!supabase) throw NOT_CONFIGURED;
+    if (!EMAIL_CODES) {
+      await api("/auth/signup", { method: "POST", body: { email, password, full_name: fullName || null } });
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      return { needsConfirmation: false };
+    }
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
@@ -52,8 +63,25 @@ export default function AuthProvider({ children }) {
       },
     });
     if (error) throw error;
-    // With email confirmation on, there is no session until the link is clicked.
+    // With email confirmation on, there is no session until the emailed code is entered.
     return { needsConfirmation: !data.session };
+  }, []);
+
+  // Codes from emails: kind is "email" for a new account, "recovery" for a password reset.
+  const verifyCode = useCallback(async (email, token, kind) => {
+    if (!supabase) throw NOT_CONFIGURED;
+    const { error } = await supabase.auth.verifyOtp({ email, token, type: kind });
+    if (error) throw error;
+  }, []);
+
+  const resendSignupCode = useCallback(async (email) => {
+    if (!supabase) throw NOT_CONFIGURED;
+    const { error } = await supabase.auth.resend({
+      type: "signup",
+      email,
+      options: { emailRedirectTo: `${window.location.origin}/dashboard` },
+    });
+    if (error) throw error;
   }, []);
 
   // GitHub sign-in through Supabase OAuth. Off unless VITE_GITHUB_OAUTH=true,
@@ -97,13 +125,16 @@ export default function AuthProvider({ children }) {
       recovering,
       signIn,
       signUp,
+      verifyCode,
+      resendSignupCode,
       signInWithGitHub,
+      emailCodes: EMAIL_CODES,
       githubEnabled: import.meta.env.VITE_GITHUB_OAUTH === "true",
       signOut,
       requestPasswordReset,
       updatePassword,
     }),
-    [session, loading, recovering, signIn, signUp, signInWithGitHub, signOut, requestPasswordReset, updatePassword]
+    [session, loading, recovering, signIn, signUp, verifyCode, resendSignupCode, signInWithGitHub, signOut, requestPasswordReset, updatePassword]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

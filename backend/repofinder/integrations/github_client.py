@@ -116,9 +116,12 @@ def _raise_for_error(resp: httpx.Response, rate: RateLimit) -> None:
     if status == 422:
         raise InvalidRequestError(
             "GitHub could not process this search. Try fewer or simpler terms.",
-            details={"github_message": message} if message else None,
         )
-    raise UpstreamError(f"GitHub returned an error ({status}). Try again shortly.")
+    raise UpstreamError("GitHub is having a problem. Try again shortly.")
+
+
+def _is_private(repo: dict) -> bool:
+    return bool(repo.get("private")) or repo.get("visibility") not in (None, "public")
 
 
 class GitHubClient:
@@ -186,7 +189,10 @@ class GitHubClient:
         if sort:
             params["sort"] = sort
             params["order"] = order
-        return await self.request("/search/repositories", params=params)
+        resp = await self.request("/search/repositories", params=params)
+        if isinstance(resp.data, dict) and resp.data.get("items"):
+            resp.data["items"] = [r for r in resp.data["items"] if not _is_private(r)]
+        return resp
 
     async def search_issues(
         self, q: str, *, sort: str | None, order: str, per_page: int, page: int
@@ -198,7 +204,12 @@ class GitHubClient:
         return await self.request("/search/issues", params=params)
 
     async def get_repository(self, full_name: str, etag: str | None = None) -> GitHubResponse:
-        return await self.request(f"/repos/{full_name}", etag=etag)
+        resp = await self.request(f"/repos/{full_name}", etag=etag)
+        # Every repository page starts here. Even if the server's token could read
+        # private repositories, visitors must never see one.
+        if isinstance(resp.data, dict) and _is_private(resp.data):
+            raise NotFoundError("Not found on GitHub.")
+        return resp
 
     async def get_readme(self, full_name: str, etag: str | None = None) -> GitHubResponse:
         return await self.request(

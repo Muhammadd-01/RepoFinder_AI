@@ -1,7 +1,7 @@
 import clsx from "clsx";
 import { Loader2 } from "lucide-react";
 
-// Buttons: solid orange primary, neutral secondary, accent for links-as-buttons.
+// Buttons: solid green primary, neutral secondary, accent for links-as-buttons.
 const variants = {
   primary:
     "shine btn-3d border border-black/10 bg-primary text-on-primary font-semibold hover:bg-primary-hover disabled:hover:bg-primary",
@@ -9,11 +9,13 @@ const variants = {
     "border border-border bg-surface-2 text-text shadow-sm hover:bg-border/60 hover:border-muted/60",
   accent: "border border-black/10 bg-accent text-on-accent shadow-sm hover:bg-accent-hover",
   danger: "border border-border bg-surface-2 text-danger hover:bg-danger hover:text-white hover:border-danger",
+  dangerSolid: "border border-black/10 bg-danger-solid font-semibold text-white shadow-sm hover:brightness-110",
   ghost: "text-muted hover:bg-surface-2 hover:text-text",
 };
 const sizes = {
   sm: "h-7 px-2.5 text-xs gap-1.5",
   md: "h-8 px-3 text-sm gap-2",
+  nav: "h-9 px-4 text-sm gap-2",
   lg: "h-10 px-4 text-sm gap-2",
 };
 

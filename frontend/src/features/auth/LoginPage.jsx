@@ -4,6 +4,7 @@ import Button from "../../components/ui/Button";
 import TextField from "../../components/ui/TextField";
 import Alert from "../../components/ui/Alert";
 import AuthLayout from "./AuthLayout";
+import CodeForm from "./CodeForm";
 import PasswordField from "./PasswordField";
 import GitHubButton from "./GitHubButton";
 import { useAuth } from "./authContext";
@@ -11,7 +12,7 @@ import { authErrorMessage } from "./authErrors";
 import { safeNextPath } from "./safeNextPath";
 
 export default function LoginPage() {
-  const { signIn, user, configured } = useAuth();
+  const { signIn, emailCodes, verifyCode, resendSignupCode, user, configured } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [params] = useSearchParams();
@@ -20,6 +21,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [unconfirmed, setUnconfirmed] = useState(""); // email that still needs its sign-up code
 
   if (user) return <Navigate to={next} replace />;
 
@@ -31,10 +33,26 @@ export default function LoginPage() {
       await signIn(email.trim(), password);
       navigate(next, { replace: true });
     } catch (err) {
-      setError(authErrorMessage(err));
+      if (emailCodes && err?.code === "email_not_confirmed") setUnconfirmed(email.trim());
+      else setError(authErrorMessage(err));
     } finally {
       setSubmitting(false);
     }
+  }
+
+  if (unconfirmed) {
+    return (
+      <AuthLayout title="Confirm your email">
+        <CodeForm
+          initialWait={0}
+          intro={<>Enter the code we emailed to <strong className="break-all">{unconfirmed}</strong> when you signed up, or send a new one.</>}
+          submitLabel="Verify and sign in"
+          onVerify={(code) => verifyCode(unconfirmed, code, "email")}
+          onResend={() => resendSignupCode(unconfirmed)}
+        />
+        <button type="button" className="link mx-auto mt-3 block text-xs" onClick={() => setUnconfirmed("")}>Back to sign in</button>
+      </AuthLayout>
+    );
   }
 
   return (
@@ -66,7 +84,7 @@ export default function LoginPage() {
         />
         <PasswordField
           label="Password"
-          labelAside={
+          labelAside={emailCodes &&
             <Link to="/forgot-password" className="link text-xs">
               Forgot password?
             </Link>

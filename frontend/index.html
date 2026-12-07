@@ -7,20 +7,7 @@
     <meta name="description" content="Discover and understand public GitHub repositories." />
     <meta name="theme-color" content="#010409" />
     <title>RepoFinder AI</title>
-    <script>
-      // Apply the saved theme before first paint, so there's no flash of the wrong colors.
-      (function () {
-        try {
-          var t = localStorage.getItem("repofinder.theme") || "system";
-          var light = t === "light" || (t === "system" && matchMedia("(prefers-color-scheme: light)").matches);
-          var r = document.documentElement;
-          r.classList.add(light ? "light" : "dark");
-          r.style.colorScheme = light ? "light" : "dark";
-        } catch (e) {
-          document.documentElement.classList.add("dark");
-        }
-      })();
-    </script>
+    <script src="/theme-init.js"></script>
   </head>
   <body>
     <div id="root"></div>

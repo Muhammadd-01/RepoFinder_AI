@@ -1,6 +1,8 @@
 import httpx
 import respx
 
+from repofinder.core.config import get_settings
+
 
 @respx.mock
 def test_health_ok(client):
@@ -20,12 +22,8 @@ def test_health_ok(client):
     )
     resp = client.get("/api/health")
     assert resp.status_code == 200
-    body = resp.json()
-    assert body["status"] == "ok"
-    assert body["missing_config"] == []
-    assert body["github"]["rate_limit"]["search"]["limit"] == 30
-    # never leak secrets
-    assert "ghp_test" not in resp.text and "sb_secret_test" not in resp.text
+    # public endpoint: a verdict and nothing else
+    assert resp.json() == {"status": "ok"}
 
 
 @respx.mock
@@ -34,9 +32,18 @@ def test_health_degraded_when_github_rejects_token(client):
     respx.get("https://example.supabase.co/auth/v1/health").mock(
         return_value=httpx.Response(200, json={})
     )
-    body = client.get("/api/health").json()
-    assert body["status"] == "degraded"
-    assert "401" in body["github"]["reason"]
+    assert client.get("/api/health").json() == {"status": "degraded"}
+
+
+def test_health_does_not_name_missing_settings(client, monkeypatch):
+    monkeypatch.setenv("GITHUB_TOKEN", "")
+    get_settings.cache_clear()
+    assert client.get("/api/health").json() == {"status": "degraded"}
+
+
+def test_api_docs_are_off_by_default(client):
+    assert client.get("/api/docs").status_code == 404
+    assert client.get("/api/openapi.json").status_code == 404
 
 
 def test_unknown_route_returns_json_error(client):

@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
-import { Bookmark, Check, FolderOpen, GitCompare, History, MailCheck, X } from "lucide-react";
+import { Bookmark, Check, FolderOpen, GitCompare, History, X } from "lucide-react";
 import clsx from "clsx";
 import Button from "../../components/ui/Button";
 import TextField from "../../components/ui/TextField";
 import Alert from "../../components/ui/Alert";
 import AuthLayout from "./AuthLayout";
+import CodeForm from "./CodeForm";
 import PasswordField from "./PasswordField";
 import GitHubButton from "./GitHubButton";
 import { useAuth } from "./authContext";
@@ -46,7 +47,7 @@ function PasswordChecklist({ password }) {
 }
 
 export default function SignupPage() {
-  const { signUp, user, configured } = useAuth();
+  const { signUp, emailCodes, verifyCode, resendSignupCode, user, configured } = useAuth();
   const [params] = useSearchParams();
   const next = safeNextPath(params.get("next"));
   const [fullName, setFullName] = useState("");
@@ -83,26 +84,24 @@ export default function SignupPage() {
 
   if (sentTo) {
     return (
-      <AuthLayout title="Check your email">
-        <div className="space-y-3 text-center">
-          <MailCheck aria-hidden className="mx-auto size-10 text-success" />
-          <p className="text-sm">
-            We sent a confirmation link to <strong>{sentTo}</strong>.
-          </p>
-          <p className="text-sm text-muted">
-            Open it to activate your account. If it doesn't arrive in a few minutes, check your spam folder.
-          </p>
-          <Button as={Link} to="/login" variant="secondary" size="lg" className="mt-2 w-full">
-            Go to sign in
-          </Button>
-        </div>
+      <AuthLayout
+        title="Enter your code"
+        footer={<>Already have an account? <Link to="/login" className="link">Sign in</Link></>}
+      >
+        <CodeForm
+          intro={<>We emailed a code to <strong className="break-all">{sentTo}</strong>. Type it here to finish signing up.</>}
+          submitLabel="Verify and continue"
+          onVerify={(code) => verifyCode(sentTo, code, "email")}
+          onResend={() => resendSignupCode(sentTo)}
+        />
+        <button type="button" className="link mx-auto mt-3 block text-xs" onClick={() => setSentTo("")}>Use a different email</button>
       </AuthLayout>
     );
   }
 
   return (
     <div className="grid min-h-[calc(100dvh-4rem)] lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-      <aside className="relative hidden overflow-hidden border-r border-border bg-header px-12 py-16 lg:flex lg:flex-col lg:justify-center">
+      <aside className="relative my-4 ml-4 hidden overflow-hidden rounded-3xl border border-border bg-header px-12 py-16 lg:flex lg:flex-col lg:justify-center">
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0 opacity-60"
@@ -123,7 +122,7 @@ export default function SignupPage() {
           <ul className="space-y-5">
             {BENEFITS.map(({ icon: Icon, title, text }) => (
               <li key={title} className="flex gap-3">
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-md border border-border bg-surface">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-border bg-surface">
                   <Icon aria-hidden className="size-4 text-accent" />
                 </span>
                 <div>
@@ -193,7 +192,7 @@ export default function SignupPage() {
               Create account
             </Button>
             <p className="text-xs text-muted">
-              We use your email only to sign you in and to reset your password.
+              {emailCodes ? "We use your email only to sign you in and to reset your password." : "We use your email only to sign you in. Keep your password safe: it can't be reset by email yet."}
             </p>
           </form>
         </div>

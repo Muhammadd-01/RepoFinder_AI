@@ -25,6 +25,8 @@ import { formatCompact, formatDate, formatNumber, timeAgo } from "../../lib/form
 import { useIndicator } from "../../lib/useIndicator";
 import { addRecentRepo } from "./recentRepos";
 import IssueList from "../contribute/IssueList";
+import { friendlyError } from "../../lib/errors";
+import { safeUrl } from "../../lib/safeUrl";
 import { useIssues } from "../contribute/useIssues";
 
 const NOT_STATED = <span className="italic text-muted">Not stated in the README.</span>;
@@ -249,7 +251,7 @@ export default function RepositoryPage() {
             <Card title="Maintenance signals" icon={GitCommit}>
               {activity.isLoading && <Skeleton className="h-16" />}
               {activity.data && <ActivitySummary a={activity.data} />}
-              {activity.isError && <p className="text-sm text-muted">{activity.error.message}</p>}
+              {activity.isError && <p className="text-sm text-muted">{friendlyError(activity.error)}</p>}
             </Card>
           </div>
           <aside className="space-y-5">
@@ -262,7 +264,7 @@ export default function RepositoryPage() {
                 <dt className="text-muted">Last update</dt><dd>{timeAgo(repo.updated_at)}</dd>
                 <dt className="text-muted">Last push</dt><dd>{timeAgo(repo.pushed_at)}</dd>
                 <dt className="text-muted">Default branch</dt><dd className="font-mono text-xs">{repo.default_branch}</dd>
-                {repo.homepage && <><dt className="text-muted">Website</dt><dd className="truncate"><a className="text-accent-2 hover:underline" href={repo.homepage} target="_blank" rel="noopener noreferrer nofollow">{repo.homepage.replace(/^https?:\/\//, "")}</a></dd></>}
+                {safeUrl(repo.homepage) && <><dt className="text-muted">Website</dt><dd className="truncate"><a className="text-accent-2 hover:underline" href={safeUrl(repo.homepage)} target="_blank" rel="noopener noreferrer nofollow">{repo.homepage.replace(/^https?:\/\//, "")}</a></dd></>}
               </dl>
             </Card>
           </aside>

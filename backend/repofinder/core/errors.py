@@ -59,6 +59,13 @@ def _body(code: str, message: str, details: object | None = None) -> dict:
 def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(AppError)
     async def _app_error(_: Request, exc: AppError):
+        if isinstance(exc, ConfigurationError):
+            # Setup problems are for the logs, not for visitors.
+            logger.error("Configuration: %s", exc.message)
+            return JSONResponse(
+                _body(exc.code, "This isn't available right now. Try again shortly."),
+                status_code=exc.status_code,
+            )
         return JSONResponse(
             _body(exc.code, exc.message, exc.details),
             status_code=exc.status_code,
@@ -67,10 +74,10 @@ def register_error_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(RequestValidationError)
     async def _validation_error(_: Request, exc: RequestValidationError):
-        details = [{"loc": list(err.get("loc", [])), "msg": err.get("msg")} for err in exc.errors()]
+        # Log which fields failed, never their values; don't describe the schema to callers.
+        logger.info("Invalid request: %s", [err.get("loc") for err in exc.errors()])
         return JSONResponse(
-            _body("invalid_request", "The request is invalid.", details),
-            status_code=422,
+            _body("invalid_request", "Some of the values are not valid."), status_code=422
         )
 
     @app.exception_handler(StarletteHTTPException)

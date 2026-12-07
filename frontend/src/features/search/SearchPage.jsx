@@ -22,6 +22,7 @@ import { useMe } from "../dashboard/useMe";
 import { useAuth } from "../auth/authContext";
 import { api } from "../../lib/apiClient";
 import Segmented from "../../components/ui/Segmented";
+import { toastError } from "../../lib/errors";
 import Button from "../../components/ui/Button";
 
 function ResultsSkeleton() {
@@ -55,7 +56,7 @@ export default function SearchPage() {
       qc.invalidateQueries({ queryKey: ["saved-searches"] });
       toast.success("Search saved. New matches will show on your Following page.");
     },
-    onError: (e) => toast.error(e.message),
+    onError: toastError,
   });
   const { data, isLoading, isFetching, isError, error, refetch } = useSearch(state);
   const bookmarks = useToggleBookmark();

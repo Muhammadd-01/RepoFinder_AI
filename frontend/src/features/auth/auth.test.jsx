@@ -52,6 +52,9 @@ describe("safeNextPath", () => {
     ["https://evil.example", "/dashboard"],
     ["//evil.example", "/dashboard"],
     ["/\\evil.example", "/dashboard"],
+    ["/\t/evil.example", "/dashboard"],
+    ["/\n/evil.example", "/dashboard"],
+    ["/x/..//evil.example", "/dashboard"],
     ["javascript:alert(1)", "/dashboard"],
     ["/login", "/dashboard"],
     ["/reset-password?x=1", "/dashboard"],
@@ -65,10 +68,11 @@ describe("authErrorMessage", () => {
   it("explains wrong credentials without saying which part was wrong", () => {
     expect(authErrorMessage({ code: "invalid_credentials" })).toMatch(/don't match/);
   });
-  it("explains email rate limits", () => {
-    expect(authErrorMessage({ status: 429 })).toMatch(/Too many emails/);
+  it("explains rate limits", () => {
+    expect(authErrorMessage({ status: 429 })).toMatch(/Too many attempts/);
   });
   it("falls back to a generic message", () => {
+    expect(authErrorMessage(new TypeError("x.y is undefined"))).toBe("Something went wrong. Try again.");
     expect(authErrorMessage({})).toBe("Something went wrong. Try again.");
   });
 });

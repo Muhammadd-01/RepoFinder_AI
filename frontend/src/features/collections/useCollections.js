@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { api } from "../../lib/apiClient";
+import { toastError } from "../../lib/errors";
 import { useAuth } from "../auth/authContext";
 
 export function useCollections(search = "") {
@@ -28,7 +29,7 @@ export function useCollectionMutations() {
     qc.invalidateQueries({ queryKey: ["dashboard"] });
     if (msg) toast.success(msg);
   };
-  const onError = (e) => toast.error(e.message);
+  const onError = toastError;
   return {
     create: useMutation({ mutationFn: (body) => api("/collections", { method: "POST", auth: true, body }), onSuccess: done("Collection created"), onError }),
     update: useMutation({ mutationFn: ({ id, ...body }) => api(`/collections/${id}`, { method: "PATCH", auth: true, body }), onSuccess: done("Collection updated"), onError }),

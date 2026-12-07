@@ -42,7 +42,17 @@ class Settings(BaseSettings):
     llm_model: str = ""
     llm_api_key: str = ""
 
+    # Same flag the browser build uses: on = sign-up and password reset send emailed codes.
+    email_codes: bool = Field(default=False, validation_alias="VITE_EMAIL_CODES")
+    # Interactive API docs at /api/docs. Keep off in production.
+    api_docs: bool = False
+
     log_level: str = "INFO"
+
+    @field_validator("email_codes", "api_docs", mode="before")
+    @classmethod
+    def _blank_is_off(cls, value: object) -> object:
+        return False if value == "" else value
 
     @field_validator("supabase_url", "github_api_url", "llm_base_url")
     @classmethod

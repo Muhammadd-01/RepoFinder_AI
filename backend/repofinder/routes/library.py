@@ -12,8 +12,9 @@ from fastapi import APIRouter, Depends, Query, Response
 from postgrest import APIError
 
 from repofinder.core.errors import ConflictError, InvalidRequestError, NotFoundError
+from repofinder.core.rate_limit import limit_writes
 from repofinder.core.security import AuthUser, get_current_user
-from repofinder.integrations.supabase_client import map_db_error, user_db
+from repofinder.integrations.supabase_client import RowLimitError, map_db_error, user_db
 from repofinder.schemas.library import (
     BookmarkCreate,
     BookmarkUpdate,
@@ -24,7 +25,7 @@ from repofinder.schemas.library import (
     ViewCreate,
 )
 
-router = APIRouter(tags=["library"])
+router = APIRouter(tags=["library"], dependencies=[Depends(limit_writes)])
 User = Annotated[AuthUser, Depends(get_current_user)]
 
 
@@ -181,6 +182,8 @@ async def add_to_collection(collection_id: UUID, body: CollectionItemCreate, use
         data = await _run(user, lambda db: db.table("collection_repositories").insert(row))
     except ConflictError as exc:
         raise ConflictError("That repository is already in this collection.") from exc
+    except RowLimitError:
+        raise
     except InvalidRequestError as exc:  # FK: collection missing or not the user's
         raise NotFoundError("Collection not found.") from exc
     await _run(

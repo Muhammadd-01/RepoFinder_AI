@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import Button from "../../components/ui/Button";
 import PasswordField from "./PasswordField";
 import Alert from "../../components/ui/Alert";
@@ -9,24 +9,25 @@ import { authErrorMessage } from "./authErrors";
 
 const MIN_PASSWORD = 8;
 
-/** Reached from the emailed reset link; supabase-js turns the link into a recovery session. */
+/** Needs a session, normally the one created by entering the emailed reset code. */
 export default function ResetPasswordPage() {
-  const { updatePassword, session, loading, signOut } = useAuth();
+  const { emailCodes, updatePassword, session, loading, signOut } = useAuth();
   const navigate = useNavigate();
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  if (loading) return <AuthLayout title="Reset your password"><p className="text-sm text-muted">Checking your link…</p></AuthLayout>;
+  if (!emailCodes) return <Navigate to="/" replace />;
+  if (loading) return <AuthLayout title="Reset your password"><p className="text-sm text-muted">One moment…</p></AuthLayout>;
 
   if (!session) {
     return (
-      <AuthLayout title="Link expired or invalid">
+      <AuthLayout title="Enter your code first">
         <div className="space-y-4">
-          <Alert tone="error">This reset link has expired or was already used.</Alert>
+          <Alert tone="error">Your reset session has expired or was already used.</Alert>
           <Button as={Link} to="/forgot-password" className="w-full">
-            Request a new link
+            Get a new code
           </Button>
         </div>
       </AuthLayout>

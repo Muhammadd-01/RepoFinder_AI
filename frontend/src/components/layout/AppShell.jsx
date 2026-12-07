@@ -17,7 +17,7 @@ import { useGlobalShortcuts } from "./useGlobalShortcuts";
 import { useSpotlight } from "../../lib/useSpotlight";
 import { useReveal } from "../../lib/useReveal";
 import BackToTop from "./BackToTop";
-import RadialNav from "./RadialNav";
+import SideDial from "./SideDial";
 
 const mainNav = [
   { to: "/search", label: "Search", icon: Search },
@@ -93,7 +93,7 @@ function UserMenu({ user, onSignOut }) {
   );
 }
 
-/** Thin bar under the header while anything is loading. */
+/** Thin bar along the bottom of its container while anything is loading. */
 function LoadingBar() {
   const fetching = useIsFetching() > 0;
   return (
@@ -144,13 +144,14 @@ export default function AppShell() {
 
   const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
 
+  // The right gutter on large screens belongs to the side dial, so it never covers content.
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="flex min-h-dvh flex-col lg:pr-58">
       <ThemeSync />
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-accent focus:px-3 focus:py-2 focus:text-on-accent">
         Skip to content
       </a>
-      <header className="theme-fade sticky top-0 z-40 border-b border-border bg-header/95 backdrop-blur supports-[backdrop-filter]:bg-header/85">
+      <header className="theme-fade sticky top-0 z-40 lg:hidden border-b border-border bg-header/95 backdrop-blur supports-[backdrop-filter]:bg-header/85">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-5">
           <Link to="/" className="group flex items-center gap-2 text-base font-semibold">
             <img src="/favicon.svg" alt="" className="logo-3d size-8" />
@@ -186,7 +187,7 @@ export default function AppShell() {
             <Button
               variant="ghost"
               size="sm"
-              className="md:hidden"
+              className="lg:hidden"
               aria-label={menuOpen ? "Close menu" : "Open menu"}
               aria-expanded={menuOpen}
               aria-controls="mobile-nav"
@@ -198,7 +199,7 @@ export default function AppShell() {
         </div>
         <LoadingBar />
         {menuOpen && (
-          <nav id="mobile-nav" aria-label="Main" className="animate-pop space-y-1 border-t border-border px-5 py-3 md:hidden">
+          <nav id="mobile-nav" aria-label="Main" className="animate-pop space-y-1 border-t border-border px-5 py-3 lg:hidden">
             {[...mainNav, ...(user ? libraryNav : [])]
               .filter((i) => !i.auth || user)
               .map(({ to, label, icon: Icon }) => (
@@ -220,6 +221,11 @@ export default function AppShell() {
         )}
       </header>
 
+      {/* No header on large screens, so loading shows along the top of the window. */}
+      <div className="pointer-events-none fixed inset-x-0 top-0 z-50 hidden h-0.5 lg:block">
+        <LoadingBar />
+      </div>
+
       <main id="main" className="flex-1">
         <Suspense
           fallback={
@@ -237,7 +243,7 @@ export default function AppShell() {
       </main>
       <Footer />
       <BackToTop />
-      {!loading && <RadialNav signedIn={Boolean(user)} onSignOut={handleSignOut} />}
+      {!loading && <SideDial user={user} onSignOut={handleSignOut} onOpenPalette={() => setPaletteOpen(true)} />}
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
     </div>
   );
